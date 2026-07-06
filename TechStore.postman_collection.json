@@ -1,0 +1,232 @@
+{
+  "info": {
+    "name": "TechStore API - UAS Web2",
+    "description": "Collection lengkap API TechStore untuk UAS Web Programming 2",
+    "_postman_id": "techstore-uas-2026",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000", "type": "string" },
+    { "key": "token",   "value": "",                      "type": "string" },
+    { "key": "adminToken", "value": "",                   "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "🔐 Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST", "url": "{{baseUrl}}/api/auth/register",
+            "header": [{"key":"Content-Type","value":"application/json"}],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Budi Santoso\",\n  \"email\": \"budi@example.com\",\n  \"password\": \"password123\",\n  \"phone\": \"08123456789\"\n}" }
+          }
+        },
+        {
+          "name": "Login User",
+          "event": [{"listen":"test","script":{"exec":["var res = pm.response.json();","if(res.success) pm.collectionVariables.set('token', res.data.token);"]}}],
+          "request": {
+            "method": "POST", "url": "{{baseUrl}}/api/auth/login",
+            "header": [{"key":"Content-Type","value":"application/json"}],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"budi@example.com\",\n  \"password\": \"password123\"\n}" }
+          }
+        },
+        {
+          "name": "Login Admin",
+          "event": [{"listen":"test","script":{"exec":["var res = pm.response.json();","if(res.success) pm.collectionVariables.set('adminToken', res.data.token);"]}}],
+          "request": {
+            "method": "POST", "url": "{{baseUrl}}/api/auth/login",
+            "header": [{"key":"Content-Type","value":"application/json"}],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@techstore.com\",\n  \"password\": \"admin123\"\n}" }
+          }
+        },
+        {
+          "name": "Get Profile (Me)",
+          "request": {
+            "method": "GET", "url": "{{baseUrl}}/api/auth/me",
+            "header": [{"key":"Authorization","value":"Bearer {{token}}"}]
+          }
+        },
+        {
+          "name": "Update Profile",
+          "request": {
+            "method": "PUT", "url": "{{baseUrl}}/api/auth/profile",
+            "header": [{"key":"Authorization","value":"Bearer {{token}}"},{"key":"Content-Type","value":"application/json"}],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Budi Santoso Updated\",\n  \"phone\": \"08123456789\",\n  \"address\": \"Jl. Merdeka No. 10, Jakarta\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "📦 Products",
+      "item": [
+        {
+          "name": "Get All Products",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/products" }
+        },
+        {
+          "name": "Get Products (Filter + Sort)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/products?search=macbook&category=Laptop&max_price=30000000&sort=price_asc&page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api","products"],
+              "query": [
+                {"key":"search","value":"macbook"},
+                {"key":"category","value":"Laptop"},
+                {"key":"max_price","value":"30000000"},
+                {"key":"sort","value":"price_asc"},
+                {"key":"page","value":"1"},
+                {"key":"limit","value":"10"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Product by ID",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/products/1" }
+        },
+        {
+          "name": "Get Categories",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/products/categories" }
+        },
+        {
+          "name": "Create Product (Admin)",
+          "request": {
+            "method": "POST", "url": "{{baseUrl}}/api/products",
+            "header": [{"key":"Authorization","value":"Bearer {{adminToken}}"},{"key":"Content-Type","value":"application/json"}],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Produk Baru Test\",\n  \"category_id\": 1,\n  \"price\": 5000000,\n  \"original_price\": 6000000,\n  \"stock\": 10,\n  \"badge\": \"New\",\n  \"description\": \"Deskripsi produk baru\",\n  \"specs\": [\"Spec 1\", \"Spec 2\"]\n}" }
+          }
+        },
+        {
+          "name": "Update Product (Admin)",
+          "request": {
+            "method": "PUT", "url": "{{baseUrl}}/api/products/1",
+            "header": [{"key":"Authorization","value":"Bearer {{adminToken}}"},{"key":"Content-Type","value":"application/json"}],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"MacBook Pro M3 16\\\" Updated\",\n  \"category_id\": 1,\n  \"price\": 28999000,\n  \"original_price\": 34999000,\n  \"stock\": 20,\n  \"rating\": 4.9,\n  \"reviews\": 130,\n  \"badge\": \"Best Seller\",\n  \"description\": \"Updated description\",\n  \"specs\": [\"Apple M3 Pro Chip\", \"RAM 18GB\"]\n}" }
+          }
+        },
+        {
+          "name": "Delete Product (Admin)",
+          "request": {
+            "method": "DELETE", "url": "{{baseUrl}}/api/products/13",
+            "header": [{"key":"Authorization","value":"Bearer {{adminToken}}"}]
+          }
+        }
+      ]
+    },
+    {
+      "name": "🛒 Cart",
+      "item": [
+        {
+          "name": "Get Cart",
+          "request": {
+            "method": "GET", "url": "{{baseUrl}}/api/cart",
+            "header": [{"key":"Authorization","value":"Bearer {{token}}"}]
+          }
+        },
+        {
+          "name": "Add to Cart",
+          "request": {
+            "method": "POST", "url": "{{baseUrl}}/api/cart",
+            "header": [{"key":"Authorization","value":"Bearer {{token}}"},{"key":"Content-Type","value":"application/json"}],
+            "body": { "mode": "raw", "raw": "{\n  \"product_id\": 1,\n  \"quantity\": 1\n}" }
+          }
+        },
+        {
+          "name": "Update Cart Item Qty",
+          "request": {
+            "method": "PUT", "url": "{{baseUrl}}/api/cart/1",
+            "header": [{"key":"Authorization","value":"Bearer {{token}}"},{"key":"Content-Type","value":"application/json"}],
+            "body": { "mode": "raw", "raw": "{\n  \"quantity\": 2\n}" }
+          }
+        },
+        {
+          "name": "Remove Cart Item",
+          "request": {
+            "method": "DELETE", "url": "{{baseUrl}}/api/cart/1",
+            "header": [{"key":"Authorization","value":"Bearer {{token}}"}]
+          }
+        },
+        {
+          "name": "Clear Cart",
+          "request": {
+            "method": "DELETE", "url": "{{baseUrl}}/api/cart/clear",
+            "header": [{"key":"Authorization","value":"Bearer {{token}}"}]
+          }
+        }
+      ]
+    },
+    {
+      "name": "📋 Orders & Checkout",
+      "item": [
+        {
+          "name": "Checkout",
+          "request": {
+            "method": "POST", "url": "{{baseUrl}}/api/orders/checkout",
+            "header": [{"key":"Authorization","value":"Bearer {{token}}"},{"key":"Content-Type","value":"application/json"}],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Budi Santoso\",\n  \"phone\": \"08123456789\",\n  \"address\": \"Jl. Merdeka No. 10\",\n  \"city\": \"Jakarta\",\n  \"postal\": \"10110\",\n  \"payment\": \"Transfer Bank\",\n  \"notes\": \"Tolong dibuatkan invoice\"\n}" }
+          }
+        },
+        {
+          "name": "Get My Orders",
+          "request": {
+            "method": "GET", "url": "{{baseUrl}}/api/orders",
+            "header": [{"key":"Authorization","value":"Bearer {{token}}"}]
+          }
+        },
+        {
+          "name": "Get Order Detail",
+          "request": {
+            "method": "GET", "url": "{{baseUrl}}/api/orders/1",
+            "header": [{"key":"Authorization","value":"Bearer {{token}}"}]
+          }
+        }
+      ]
+    },
+    {
+      "name": "👑 Admin",
+      "item": [
+        {
+          "name": "Dashboard Stats",
+          "request": {
+            "method": "GET", "url": "{{baseUrl}}/api/orders/admin/stats",
+            "header": [{"key":"Authorization","value":"Bearer {{adminToken}}"}]
+          }
+        },
+        {
+          "name": "Get All Orders",
+          "request": {
+            "method": "GET", "url": "{{baseUrl}}/api/orders/admin/all",
+            "header": [{"key":"Authorization","value":"Bearer {{adminToken}}"}]
+          }
+        },
+        {
+          "name": "Get Order Detail (Admin)",
+          "request": {
+            "method": "GET", "url": "{{baseUrl}}/api/orders/admin/1",
+            "header": [{"key":"Authorization","value":"Bearer {{adminToken}}"}]
+          }
+        },
+        {
+          "name": "Update Order Status",
+          "request": {
+            "method": "PATCH", "url": "{{baseUrl}}/api/orders/admin/1/status",
+            "header": [{"key":"Authorization","value":"Bearer {{adminToken}}"},{"key":"Content-Type","value":"application/json"}],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"Dikirim\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "❤️ Health Check",
+      "item": [
+        {
+          "name": "API Health",
+          "request": { "method": "GET", "url": "{{baseUrl}}/" }
+        }
+      ]
+    }
+  ]
+}
